@@ -89,10 +89,12 @@ separated), `?chain=`, `?sponsor=`, `?wallet=` and `?coin=` for that visit.
 A chain's policy is fixed at its genesis, so changing the rules means a new
 chain, and the Names chain's `turnup` pointed at it. `policy/` is the policy
 for that next chain: Stoa's (the module the chains run now, `chain/policy.wasm`)
-plus one record, `migrated-from`, saying which chain it carries on from:
+plus one record, `migrated-from`, naming the chain it carries on from and the
+last block of it this one reads (its height, and its CID, which the reader
+checks the block by):
 
 ```json
-{"chain":"Nexus/testnet/turnup-b3494e","height":123456,"snapshot":"bafk…"}
+{"chain":"Nexus/testnet/turnup-b3494e","height":123456,"block":"bafyrei…"}
 ```
 
 The value is built into the module from `policy/migrated-from`, so the new
@@ -100,17 +102,28 @@ chain's spec commits to it. Anyone may write that exact value once; nothing
 else may be written there, and it is never changed or deleted. Built from an
 empty file, the module refuses the key.
 
-1. Announce a block height H on the old chain. From H the app stops writing
-   there, and nothing written after H is carried over.
-2. Snapshot the old chain at H, and publish the snapshot.
-3. Put the value in `policy/migrated-from`, build, copy the module to
-   `chain/policy.wasm` and its CID to `chain/spec.json`.
-4. Launch the new root and its area chains with that spec, write
-   `migrated-from` on each, and carry the snapshot over.
-5. Point `turnup` at the new root.
+Nothing is copied. Every record is its writer's, so only its writer could
+copy it; instead the new chain falls back to the old one, as ENS's 2020
+registry fell back to the registry before it:
 
-Anyone can rebuild the snapshot from the old chain at H and compare it with
-what the new chain holds.
+1. Announce a block height H on the old chain, and when it is reached, take
+   the CID of the block at H.
+2. Put the value in `policy/migrated-from`, build, copy the module to
+   `chain/policy.wasm` and its CID to `chain/spec.json`. Launch the new root
+   and its area chains with that spec, write `migrated-from` on each, and
+   fund the fee sponsor there.
+3. Point `turnup` at the new root. From then on the app writes only to the
+   new chain. It reads a key there first and, when the new chain has no such
+   key, from the old chain at that block (`client/state.mjs` `atBlock`).
+   Anything written to the old chain after it is not read.
+4. A record moves when its writer next changes it: the change is written to
+   the new chain. A record nobody changes stays where it is, still read.
+
+Two things the app does for this. A post moved to the new chain is new
+there, so its `"time"` is the time it moved (the policy takes no older);
+the app keeps the time it was first posted in another field. And a record
+deleted while only the old chain holds it would still be read from there,
+so the app writes it on the new chain marked gone instead.
 
 ## Tests
 

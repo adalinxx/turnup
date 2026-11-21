@@ -21,8 +21,8 @@
 //! key holding an escape is refused, so this policy and a reader's JSON
 //! parser cannot disagree on which key is `"time"`.
 //!
-//! `migrated-from` says which chain this one carries on from: the chain, the
-//! block it was copied at, and the snapshot. Its value is fixed when the
+//! `migrated-from` says which chain this one carries on from: the chain, and
+//! the last block of it this one reads. Its value is fixed when the
 //! module is built (`policy/migrated-from`, so the chain's spec commits to
 //! it through the module's CID). Anyone may write that exact value once;
 //! nobody may write anything else there, change it or delete it. A module

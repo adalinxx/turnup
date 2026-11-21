@@ -60,7 +60,7 @@ jobs:
         env:
           CONTEXT_DIR: ${{ github.workspace }}/contexts/migrated
         run: |
-          echo '{"chain":"Nexus/testnet/turnup-b3494e","height":123456,"snapshot":"bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy"}' > policy/migrated-from
+          echo '{"chain":"Nexus/testnet/turnup-b3494e","height":123456,"block":"bafyreiaiyfkqg5bhybnmz3fvzf7wvuc4ruxw2xbuwhxwuyqjbyyzbs6aye"}' > policy/migrated-from
           cargo build --release --target wasm32-unknown-unknown --manifest-path policy/Cargo.toml
           node --test policy/test/policy.test.mjs
           cp policy/target/wasm32-unknown-unknown/release/turnup_policy.wasm migrated.wasm
